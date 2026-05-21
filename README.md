@@ -27,17 +27,17 @@ Aplicativo Android desenvolvido em Java para monitoramento e controle de consumo
 
 ## 📸 Screenshots
 
-### Tela de Login
+### TELA DE LOGIN
 ![Login](screenshots/login.png)
 
-### Tela Principal
-![Dashboard](screenshots/dashboard.png)
+### TELA PRINCIPAL
+![Dashboard](screenshots/home.png)
 
-### Cadastro de Dispositivo
-![Add Device](screenshots/add_device.png)
+### RESULTADO
+![Add Device](screenshots/resultado.png)
 
-### Consumo de Energia
-![Consumption](screenshots/consumption.png)
+### TELA DO WINDOWS
+![Consumption](screenshots/windows.png)
 
 ---
 
