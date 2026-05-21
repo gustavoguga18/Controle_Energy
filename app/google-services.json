@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "73402978762",
+    "project_id": "controleenergy-2d80a",
+    "storage_bucket": "controleenergy-2d80a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:73402978762:android:f219247854ca2aa89d7f33",
+        "android_client_info": {
+          "package_name": "com.gustavo.controle_energy"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "73402978762-el6ubtu96n5h69n7c0q2boahhgg18sdb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gustavo.controle_energy",
+            "certificate_hash": "8c56960c7cacb62bb4511709cc64e5bf1c192b7f"
+          }
+        },
+        {
+          "client_id": "73402978762-3b0b9s125u93s9ilolb2tebtj92ud20q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA0nPS51KARyW4L6j_bCKX-O_QanJP0IeY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "73402978762-3b0b9s125u93s9ilolb2tebtj92ud20q.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
