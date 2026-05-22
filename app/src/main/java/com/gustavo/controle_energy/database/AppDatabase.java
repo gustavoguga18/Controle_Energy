@@ -11,7 +11,7 @@ import com.gustavo.controle_energy.models.Device;
 
 @Database(
         entities = {Device.class},
-        version = 3,
+        version = 5,
         exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {

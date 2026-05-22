@@ -13,8 +13,7 @@ import com.gustavo.controle_energy.models.Device;
 
 import java.util.List;
 
-public class DeviceAdapter
-        extends RecyclerView.Adapter<DeviceAdapter.ViewHolder> {
+public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.ViewHolder> {
 
     private List<Device> lista;
 
@@ -30,9 +29,7 @@ public class DeviceAdapter
     ) {
 
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(android.R.layout.simple_list_item_2,
-                        parent,
-                        false);
+                .inflate(R.layout.item_device, parent, false);
 
         return new ViewHolder(view);
     }
@@ -46,16 +43,16 @@ public class DeviceAdapter
         Device device = lista.get(position);
 
         holder.nome.setText(
-                device.getNome()
+                device.nome
         );
 
         holder.info.setText(
                 "Potência: "
-                        + device.getPotencia()
-                        + "W | Horas: "
-                        + device.getHoras()
+                        + device.potencia
+                        + " W | Horas: "
+                        + device.horasDia
                         + " | Dias: "
-                        + device.getDias()
+                        + device.diasMes
         );
     }
 
@@ -64,8 +61,7 @@ public class DeviceAdapter
         return lista.size();
     }
 
-    public static class ViewHolder
-            extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
 
         TextView nome;
         TextView info;
@@ -73,11 +69,8 @@ public class DeviceAdapter
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
 
-            nome =
-                    itemView.findViewById(android.R.id.text1);
-
-            info =
-                    itemView.findViewById(android.R.id.text2);
+            nome = itemView.findViewById(R.id.txtNomeDevice);
+            info = itemView.findViewById(R.id.txtInfo);
         }
     }
 }

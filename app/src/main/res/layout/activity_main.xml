@@ -1,88 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <!-- TOOLBAR -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:background="#0F172A"
+        android:title="Energy Control"
+        android:titleTextColor="@android:color/white"/>
 
-        <!-- TOOLBAR -->
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#0F172A"
-            android:title="Energy Control"
-            android:titleTextColor="@android:color/white" />
+    <!-- SCROLL -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
-        <!-- CONTEÚDO -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="20dp">
 
+            <!-- TÍTULO -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Controle de Energia"
                 android:textSize="28sp"
                 android:textStyle="bold"
-                android:paddingBottom="20dp" />
+                android:paddingBottom="20dp"/>
 
+            <!-- NOME -->
             <EditText
                 android:id="@+id/edtNome"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Nome do aparelho" />
+                android:hint="Nome do aparelho"/>
 
+            <!-- POTÊNCIA -->
             <EditText
                 android:id="@+id/edtPotencia"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Potência em Watts"
-                android:inputType="numberDecimal" />
+                android:inputType="numberDecimal"/>
 
+            <!-- HORAS -->
             <EditText
                 android:id="@+id/edtHoras"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Horas por dia"
-                android:inputType="numberDecimal" />
+                android:inputType="numberDecimal"/>
 
+            <!-- DIAS -->
             <EditText
                 android:id="@+id/edtDias"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Dias por mês"
-                android:inputType="number" />
+                android:inputType="number"/>
 
+            <!-- TARIFA -->
             <EditText
                 android:id="@+id/edtTarifa"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Tarifa por kWh"
-                android:inputType="numberDecimal" />
+                android:inputType="numberDecimal"/>
 
+            <!-- BOTÃO CALCULAR -->
             <Button
                 android:id="@+id/btnCalcular"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="CALCULAR"
-                android:layout_marginTop="20dp" />
+                android:layout_marginTop="20dp"/>
 
+            <!-- BOTÃO SALVAR -->
             <Button
                 android:id="@+id/btnSalvar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="SALVAR APARELHO"
-                android:layout_marginTop="10dp" />
+                android:layout_marginTop="10dp"/>
 
+            <!-- RESULTADO -->
             <TextView
                 android:id="@+id/txtResultado"
                 android:layout_width="match_parent"
@@ -90,56 +99,51 @@
                 android:text="Resultado"
                 android:textSize="20sp"
                 android:textStyle="bold"
-                android:paddingTop="20dp" />
+                android:paddingTop="20dp"/>
 
+            <!-- TOTAL -->
             <TextView
                 android:id="@+id/txtTotal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:text="Total Mensal"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:paddingTop="10dp" />
+                android:paddingTop="10dp"/>
 
-            <!-- BAR CHART -->
+            <!-- GRÁFICO BARRAS -->
             <com.github.mikephil.charting.charts.BarChart
                 android:id="@+id/barChart"
                 android:layout_width="match_parent"
                 android:layout_height="300dp"
-                android:layout_marginTop="20dp" />
+                android:layout_marginTop="20dp"/>
 
-            <!-- PIE CHART -->
+            <!-- GRÁFICO PIZZA -->
             <com.github.mikephil.charting.charts.PieChart
                 android:id="@+id/pieChart"
                 android:layout_width="match_parent"
                 android:layout_height="300dp"
-                android:layout_marginTop="20dp" />
+                android:layout_marginTop="20dp"/>
 
             <!-- HISTÓRICO -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Histórico Mensal"
-                android:textStyle="bold"
                 android:textSize="22sp"
-                android:layout_marginTop="24dp" />
-
-            <!-- LINE CHART -->
-            <com.github.mikephil.charting.charts.LineChart
-                android:id="@+id/lineChart"
-                android:layout_width="match_parent"
-                android:layout_height="250dp"
-                android:layout_marginTop="16dp" />
+                android:textStyle="bold"
+                android:layout_marginTop="20dp"/>
 
             <!-- RECYCLER -->
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerHistorico"
+                android:id="@+id/recyclerHistory"
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
+                android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
-                android:layout_marginTop="12dp" />
+                android:layout_marginTop="10dp"/>
 
         </LinearLayout>
 
-    </LinearLayout>
+    </ScrollView>
 
-</ScrollView>
+</LinearLayout>
