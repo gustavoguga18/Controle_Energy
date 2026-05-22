@@ -1,22 +1,22 @@
 package com.gustavo.controle_energy.fragments;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
-
-import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
-
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.fragment.app.Fragment;
+
 import com.gustavo.controle_energy.R;
 import com.gustavo.controle_energy.database.AppDatabase;
 import com.gustavo.controle_energy.models.Device;
+import com.gustavo.controle_energy.services.GeminiService;
 
 import java.util.Locale;
 
@@ -33,11 +33,14 @@ public class HomeFragment extends Fragment {
     private Button btnInfo;
 
     private TextView txtResultado;
+    private TextView txtIA;
 
     private AppDatabase db;
 
+    private double valorMensal = 0;
+    private double consumoMensal = 0;
+
     public HomeFragment() {
-        // Required empty public constructor
     }
 
     @Override
@@ -68,109 +71,172 @@ public class HomeFragment extends Fragment {
         btnSalvar = view.findViewById(R.id.btnSalvar);
         btnInfo = view.findViewById(R.id.btnInfo);
 
-        // RESULTADO
+        // TEXTOS
         txtResultado = view.findViewById(R.id.txtResultado);
-
-        // BOTÃO INFO
-        btnInfo.setOnClickListener(v -> {
-
-            new AlertDialog.Builder(requireContext())
-
-                    .setTitle("⚡ Como funciona o app")
-
-                    .setMessage(
-
-                            "O Energy Control calcula o consumo " +
-                                    "mensal de energia dos seus equipamentos.\n\n" +
-
-                                    "📌 Fórmula usada:\n\n" +
-
-                                    "Consumo (kWh) =\n" +
-                                    "(Potência × Horas × Dias) ÷ 1000\n\n" +
-
-                                    "💰 Cálculo do custo:\n\n" +
-                                    "Valor = Consumo × Tarifa da energia\n\n" +
-
-                                    "📊 O dashboard mostra:\n" +
-                                    "• gasto total\n" +
-                                    "• histórico mensal\n" +
-                                    "• gráficos de consumo\n\n" +
-
-                                    "💡 Objetivo:\n" +
-                                    "ajudar você a economizar energia."
-                    )
-
-                    .setPositiveButton("Entendi", null)
-
-                    .show();
-        });
+        txtIA = view.findViewById(R.id.txtIA);
 
         // CALCULAR
-        btnCalcular.setOnClickListener(v -> {
-            calcularConsumo();
-        });
+        btnCalcular.setOnClickListener(v -> calcular());
 
         // SALVAR
-        btnSalvar.setOnClickListener(v -> {
-            salvarDevice();
-        });
+        btnSalvar.setOnClickListener(v -> salvar());
+
+        // INFO
+        btnInfo.setOnClickListener(v -> mostrarInfo());
 
         return view;
     }
 
-    // CALCULAR CONSUMO
-    private void calcularConsumo(){
+    // =========================
+    // CALCULAR
+    // =========================
+    private void calcular() {
 
-        try {
+        String nome =
+                edtNome.getText().toString().trim();
 
-            double potencia =
-                    Double.parseDouble(
-                            edtPotencia.getText().toString()
-                    );
+        String potenciaStr =
+                edtPotencia.getText().toString().trim();
 
-            double horas =
-                    Double.parseDouble(
-                            edtHoras.getText().toString()
-                    );
+        String horasStr =
+                edtHoras.getText().toString().trim();
 
-            int dias =
-                    Integer.parseInt(
-                            edtDias.getText().toString()
-                    );
+        String diasStr =
+                edtDias.getText().toString().trim();
 
-            double tarifa =
-                    Double.parseDouble(
-                            edtTarifa.getText().toString()
-                    );
+        String tarifaStr =
+                edtTarifa.getText().toString().trim();
 
-            double consumo =
-                    (potencia * horas * dias) / 1000;
-
-            double valor =
-                    consumo * tarifa;
-
-            txtResultado.setText(
-
-                    String.format(
-                            Locale.getDefault(),
-                            "Consumo: %.2f kWh\nValor: R$ %.2f",
-                            consumo,
-                            valor
-                    )
-            );
-
-        } catch (Exception e){
+        if (
+                TextUtils.isEmpty(nome) ||
+                        TextUtils.isEmpty(potenciaStr) ||
+                        TextUtils.isEmpty(horasStr) ||
+                        TextUtils.isEmpty(diasStr) ||
+                        TextUtils.isEmpty(tarifaStr)
+        ) {
 
             Toast.makeText(
                     requireContext(),
                     "Preencha todos os campos",
                     Toast.LENGTH_SHORT
             ).show();
+
+            return;
+        }
+
+        try {
+
+            double potencia =
+                    Double.parseDouble(potenciaStr);
+
+            double horas =
+                    Double.parseDouble(horasStr);
+
+            double dias =
+                    Double.parseDouble(diasStr);
+
+            double tarifa =
+                    Double.parseDouble(tarifaStr);
+
+            // CONSUMO
+            consumoMensal =
+                    (potencia * horas * dias) / 1000;
+
+            // VALOR
+            valorMensal =
+                    consumoMensal * tarifa;
+
+            txtResultado.setText(
+                    String.format(
+                            Locale.getDefault(),
+                            "Consumo mensal: %.2f kWh\nCusto mensal: R$ %.2f",
+                            consumoMensal,
+                            valorMensal
+                    )
+            );
+
+            // IA
+            analisarIAReal(
+                    nome,
+                    potencia,
+                    horas,
+                    consumoMensal,
+                    valorMensal
+            );
+
+        } catch (Exception e) {
+
+            Toast.makeText(
+                    requireContext(),
+                    "Valores inválidos",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 
-    // SALVAR DEVICE
-    private void salvarDevice(){
+    // =========================
+    // IA GEMINI
+    // =========================
+    private void analisarIAReal(
+            String nome,
+            double potencia,
+            double horas,
+            double consumo,
+            double valor
+    ) {
+
+        txtIA.setText("🤖 IA analisando consumo...");
+
+        String prompt =
+                "Você é um especialista em consumo de energia elétrica. "
+                        + "Analise os seguintes dados e responda de forma curta, moderna e útil.\n\n"
+
+                        + "Equipamento: " + nome + "\n"
+                        + "Potência: " + potencia + "W\n"
+                        + "Horas por dia: " + horas + "\n"
+                        + "Consumo mensal: " + consumo + " kWh\n"
+                        + "Custo mensal: R$ " + valor + "\n\n"
+
+                        + "Dê dicas de economia e diga se o consumo está alto.";
+
+        GeminiService geminiService =
+                new GeminiService();
+
+        geminiService.analisarConsumo(
+
+                prompt,
+
+                new GeminiService.GeminiCallback() {
+
+                    @Override
+                    public void onResponse(String resposta) {
+
+                        if (getActivity() == null) return;
+
+                        requireActivity().runOnUiThread(() ->
+                                txtIA.setText(resposta)
+                        );
+                    }
+
+                    @Override
+                    public void onError(String erro) {
+
+                        if (getActivity() == null) return;
+
+                        requireActivity().runOnUiThread(() ->
+                                txtIA.setText(
+                                        "Erro IA: " + erro
+                                )
+                        );
+                    }
+                }
+        );
+    }
+
+    // =========================
+    // SALVAR
+    // =========================
+    private void salvar() {
 
         try {
 
@@ -197,12 +263,6 @@ public class HomeFragment extends Fragment {
                             edtTarifa.getText().toString()
                     );
 
-            double consumo =
-                    (potencia * horas * dias) / 1000;
-
-            double valor =
-                    consumo * tarifa;
-
             Device device = new Device();
 
             device.nome = nome;
@@ -210,31 +270,62 @@ public class HomeFragment extends Fragment {
             device.horasDia = horas;
             device.diasMes = dias;
             device.tarifa = tarifa;
-            device.valorMensal = valor;
+            device.valorMensal = valorMensal;
 
-            // SALVAR NO ROOM
+            // ROOM DATABASE
             db.deviceDao().insert(device);
 
             Toast.makeText(
                     requireContext(),
-                    "Equipamento salvo com sucesso",
+                    "Equipamento salvo",
                     Toast.LENGTH_SHORT
             ).show();
 
             limparCampos();
 
-        } catch (Exception e){
+        } catch (Exception e) {
 
             Toast.makeText(
                     requireContext(),
-                    "Erro ao salvar equipamento",
+                    "Erro ao salvar",
                     Toast.LENGTH_LONG
             ).show();
         }
     }
 
-    // LIMPAR CAMPOS
-    private void limparCampos(){
+    // =========================
+    // INFO
+    // =========================
+    private void mostrarInfo() {
+
+        new AlertDialog.Builder(requireContext())
+
+                .setTitle("⚡ Como funciona")
+
+                .setMessage(
+                        "O app calcula consumo elétrico baseado em:\n\n"
+
+                                + "Consumo = "
+                                + "(Potência × Horas × Dias) ÷ 1000\n\n"
+
+                                + "Valor = Consumo × Tarifa\n\n"
+
+                                + "A IA analisa o consumo e gera "
+                                + "dicas inteligentes de economia."
+                )
+
+                .setPositiveButton(
+                        "OK",
+                        null
+                )
+
+                .show();
+    }
+
+    // =========================
+    // LIMPAR
+    // =========================
+    private void limparCampos() {
 
         edtNome.setText("");
         edtPotencia.setText("");
@@ -242,6 +333,6 @@ public class HomeFragment extends Fragment {
         edtDias.setText("");
         edtTarifa.setText("");
 
-        txtResultado.setText("Resultado");
+        txtResultado.setText("");
     }
 }

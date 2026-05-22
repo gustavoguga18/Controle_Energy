@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:background="#F1F5F9">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,88 +18,150 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Adicionar Equipamento"
+            android:textColor="#0F172A"
             android:textSize="28sp"
             android:textStyle="bold"
-            android:textColor="#0F172A"
-            android:paddingBottom="10dp"/>
+            android:paddingBottom="20dp"/>
 
-        <!-- BOTÃO INFO -->
+        <!-- BOTÃO COMO FUNCIONA -->
         <Button
             android:id="@+id/btnInfo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="❓ Como funciona"
+            android:textAllCaps="false"
             android:backgroundTint="#0EA5E9"
             android:textColor="@android:color/white"
             android:layout_marginBottom="20dp"/>
 
-        <!-- NOME -->
-        <EditText
-            android:id="@+id/edtNome"
+        <!-- CARD FORM -->
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Nome do aparelho"/>
+            app:cardCornerRadius="20dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="@android:color/white">
 
-        <!-- POTÊNCIA -->
-        <EditText
-            android:id="@+id/edtPotencia"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Potência em Watts"
-            android:inputType="numberDecimal"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
 
-        <!-- HORAS -->
-        <EditText
-            android:id="@+id/edtHoras"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Horas por dia"
-            android:inputType="numberDecimal"/>
+                <!-- NOME -->
+                <EditText
+                    android:id="@+id/edtNome"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Nome do aparelho"
+                    android:backgroundTint="#0EA5E9"/>
 
-        <!-- DIAS -->
-        <EditText
-            android:id="@+id/edtDias"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Dias por mês"
-            android:inputType="number"/>
+                <!-- POTÊNCIA -->
+                <EditText
+                    android:id="@+id/edtPotencia"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Potência em Watts"
+                    android:inputType="numberDecimal"
+                    android:backgroundTint="#0EA5E9"/>
 
-        <!-- TARIFA -->
-        <EditText
-            android:id="@+id/edtTarifa"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Tarifa por kWh"
-            android:inputType="numberDecimal"/>
+                <!-- HORAS -->
+                <EditText
+                    android:id="@+id/edtHoras"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Horas por dia"
+                    android:inputType="numberDecimal"
+                    android:backgroundTint="#0EA5E9"/>
 
-        <!-- BOTÃO CALCULAR -->
-        <Button
-            android:id="@+id/btnCalcular"
+                <!-- DIAS -->
+                <EditText
+                    android:id="@+id/edtDias"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Dias por mês"
+                    android:inputType="number"
+                    android:backgroundTint="#0EA5E9"/>
+
+                <!-- TARIFA -->
+                <EditText
+                    android:id="@+id/edtTarifa"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Tarifa por kWh"
+                    android:inputType="numberDecimal"
+                    android:backgroundTint="#0EA5E9"/>
+
+                <!-- BOTÃO CALCULAR -->
+                <Button
+                    android:id="@+id/btnCalcular"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="CALCULAR"
+                    android:layout_marginTop="20dp"
+                    android:backgroundTint="#0EA5E9"
+                    android:textColor="@android:color/white"/>
+
+                <!-- BOTÃO SALVAR -->
+                <Button
+                    android:id="@+id/btnSalvar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SALVAR"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="#0F172A"
+                    android:textColor="@android:color/white"/>
+
+                <!-- RESULTADO -->
+                <TextView
+                    android:id="@+id/txtResultado"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textColor="#0F172A"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:paddingTop="20dp"/>
+
+            </LinearLayout>
+
+        </androidx.cardview.widget.CardView>
+
+        <!-- CARD IA -->
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="CALCULAR"
             android:layout_marginTop="20dp"
-            android:backgroundTint="#0EA5E9"/>
+            app:cardCornerRadius="20dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="#E0F2FE">
 
-        <!-- BOTÃO SALVAR -->
-        <Button
-            android:id="@+id/btnSalvar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="SALVAR"
-            android:layout_marginTop="10dp"
-            android:backgroundTint="#0F172A"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
 
-        <!-- RESULTADO -->
-        <TextView
-            android:id="@+id/txtResultado"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Resultado"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#0F172A"
-            android:paddingTop="20dp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🤖 Análise Inteligente"
+                    android:textColor="#0F172A"
+                    android:textSize="22sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/txtIA"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="A IA analisará seu consumo..."
+                    android:textColor="#334155"
+                    android:textSize="16sp"
+                    android:paddingTop="12dp"/>
+
+            </LinearLayout>
+
+        </androidx.cardview.widget.CardView>
 
     </LinearLayout>
 
