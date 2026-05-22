@@ -20,7 +20,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
 
             <!-- TÍTULO -->
             <TextView
@@ -42,263 +43,21 @@
 
     </androidx.appcompat.widget.Toolbar>
 
-    <!-- SCROLL -->
-    <ScrollView
+    <!-- ÁREA DOS FRAGMENTS -->
+    <FrameLayout
+        android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <!-- HEADER -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingBottom="20dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚡ Energy Control"
-                    android:textColor="#0F172A"
-                    android:textSize="30sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Monitoramento inteligente de energia"
-                    android:textColor="#64748B"
-                    android:textSize="15sp"
-                    android:paddingTop="4dp"/>
-
-            </LinearLayout>
-
-            <!-- CARD TOTAL -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="8dp"
-                app:cardBackgroundColor="#0F172A">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="💰 Gasto Total"
-                        android:textColor="#CBD5E1"
-                        android:textSize="16sp"/>
-
-                    <TextView
-                        android:id="@+id/txtTotal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="R$ 0.00"
-                        android:textColor="@android:color/white"
-                        android:textSize="34sp"
-                        android:textStyle="bold"
-                        android:paddingTop="8dp"/>
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-            <!-- CARD FORM -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp"
-                app:cardBackgroundColor="@android:color/white">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Adicionar Equipamento"
-                        android:textColor="#0F172A"
-                        android:textSize="22sp"
-                        android:textStyle="bold"
-                        android:paddingBottom="16dp"/>
-
-                    <!-- NOME -->
-                    <EditText
-                        android:id="@+id/edtNome"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:backgroundTint="#0EA5E9"
-                        android:hint="Nome do aparelho"/>
-
-                    <!-- POTÊNCIA -->
-                    <EditText
-                        android:id="@+id/edtPotencia"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:backgroundTint="#0EA5E9"
-                        android:hint="Potência em Watts"
-                        android:inputType="numberDecimal"/>
-
-                    <!-- HORAS -->
-                    <EditText
-                        android:id="@+id/edtHoras"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:backgroundTint="#0EA5E9"
-                        android:hint="Horas por dia"
-                        android:inputType="numberDecimal"/>
-
-                    <!-- DIAS -->
-                    <EditText
-                        android:id="@+id/edtDias"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:backgroundTint="#0EA5E9"
-                        android:hint="Dias por mês"
-                        android:inputType="number"/>
-
-                    <!-- TARIFA -->
-                    <EditText
-                        android:id="@+id/edtTarifa"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:backgroundTint="#0EA5E9"
-                        android:hint="Tarifa por kWh"
-                        android:inputType="numberDecimal"/>
-
-                    <!-- BOTÃO CALCULAR -->
-                    <Button
-                        android:id="@+id/btnCalcular"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:backgroundTint="#0EA5E9"
-                        android:text="CALCULAR"/>
-
-                    <!-- BOTÃO SALVAR -->
-                    <Button
-                        android:id="@+id/btnSalvar"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:backgroundTint="#0F172A"
-                        android:text="SALVAR APARELHO"/>
-
-                    <!-- RESULTADO -->
-                    <TextView
-                        android:id="@+id/txtResultado"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Resultado"
-                        android:textColor="#0F172A"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:paddingTop="20dp"/>
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-            <!-- CARD GRÁFICO BARRAS -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="📊 Consumo por Equipamento"
-                        android:textColor="#0F172A"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:paddingBottom="10dp"/>
-
-                    <com.github.mikephil.charting.charts.BarChart
-                        android:id="@+id/barChart"
-                        android:layout_width="match_parent"
-                        android:layout_height="300dp"/>
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-            <!-- CARD GRÁFICO PIZZA -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🥧 Distribuição de Consumo"
-                        android:textColor="#0F172A"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:paddingBottom="10dp"/>
-
-                    <com.github.mikephil.charting.charts.PieChart
-                        android:id="@+id/pieChart"
-                        android:layout_width="match_parent"
-                        android:layout_height="300dp"/>
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-            <!-- HISTÓRICO -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="📅 Histórico Mensal"
-                android:textColor="#0F172A"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="10dp"/>
-
-            <!-- RECYCLER -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerHistory"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"/>
-
-        </LinearLayout>
-
-    </ScrollView>
+    <!-- MENU INFERIOR -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/white"
+        app:itemIconTint="#0B132B"
+        app:itemTextColor="#0B132B"
+        app:menu="@menu/bottom_menu"/>
 
 </LinearLayout>

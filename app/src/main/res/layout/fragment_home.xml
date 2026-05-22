@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- TÍTULO -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Adicionar Equipamento"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="#0F172A"
+            android:paddingBottom="10dp"/>
+
+        <!-- BOTÃO INFO -->
+        <Button
+            android:id="@+id/btnInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="❓ Como funciona"
+            android:backgroundTint="#0EA5E9"
+            android:textColor="@android:color/white"
+            android:layout_marginBottom="20dp"/>
+
+        <!-- NOME -->
+        <EditText
+            android:id="@+id/edtNome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nome do aparelho"/>
+
+        <!-- POTÊNCIA -->
+        <EditText
+            android:id="@+id/edtPotencia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Potência em Watts"
+            android:inputType="numberDecimal"/>
+
+        <!-- HORAS -->
+        <EditText
+            android:id="@+id/edtHoras"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Horas por dia"
+            android:inputType="numberDecimal"/>
+
+        <!-- DIAS -->
+        <EditText
+            android:id="@+id/edtDias"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Dias por mês"
+            android:inputType="number"/>
+
+        <!-- TARIFA -->
+        <EditText
+            android:id="@+id/edtTarifa"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tarifa por kWh"
+            android:inputType="numberDecimal"/>
+
+        <!-- BOTÃO CALCULAR -->
+        <Button
+            android:id="@+id/btnCalcular"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="CALCULAR"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="#0EA5E9"/>
+
+        <!-- BOTÃO SALVAR -->
+        <Button
+            android:id="@+id/btnSalvar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SALVAR"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#0F172A"/>
+
+        <!-- RESULTADO -->
+        <TextView
+            android:id="@+id/txtResultado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Resultado"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#0F172A"
+            android:paddingTop="20dp"/>
+
+    </LinearLayout>
+
+</ScrollView>
