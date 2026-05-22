@@ -51,7 +51,7 @@ dependencies {
 
     implementation("com.google.android.gms:play-services-auth:21.2.0")
     implementation("androidx.cardview:cardview:1.0.0")
-
+    implementation("androidx.cardview:cardview:1.0.0")
     implementation("androidx.room:room-runtime:2.6.1")
 
     annotationProcessor("androidx.room:room-compiler:2.6.1")

@@ -1,6 +1,7 @@
 package com.gustavo.controle_energy.dao;
 
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 
@@ -13,6 +14,9 @@ public interface DeviceDao {
 
     @Insert
     void insert(Device device);
+
+    @Delete
+    void delete(Device device);
 
     @Query("SELECT * FROM devices")
     List<Device> listar();

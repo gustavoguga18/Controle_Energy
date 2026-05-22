@@ -1,24 +1,31 @@
 package com.gustavo.controle_energy.adapters;
 
+import android.app.AlertDialog;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.gustavo.controle_energy.R;
+import com.gustavo.controle_energy.database.AppDatabase;
 import com.gustavo.controle_energy.models.Device;
 
 import java.util.List;
+import java.util.Locale;
 
 public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.ViewHolder> {
 
     private List<Device> lista;
+    private Context context;
 
-    public DeviceAdapter(List<Device> lista) {
+    public DeviceAdapter(List<Device> lista, Context context) {
         this.lista = lista;
+        this.context = context;
     }
 
     @NonNull
@@ -42,18 +49,41 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.ViewHolder
 
         Device device = lista.get(position);
 
-        holder.nome.setText(
-                device.nome
+        holder.txtNome.setText(device.nome);
+
+        holder.txtInfo.setText(
+                String.format(
+                        Locale.getDefault(),
+                        "R$ %.2f/mês",
+                        device.valorMensal
+                )
         );
 
-        holder.info.setText(
-                "Potência: "
-                        + device.potencia
-                        + " W | Horas: "
-                        + device.horasDia
-                        + " | Dias: "
-                        + device.diasMes
-        );
+        // EXCLUIR
+        holder.btnDelete.setOnClickListener(v -> {
+
+            new AlertDialog.Builder(context)
+                    .setTitle("Excluir")
+                    .setMessage("Deseja remover este aparelho?")
+                    .setPositiveButton("Sim", (dialog, which) -> {
+
+                        AppDatabase
+                                .getDatabase(context)
+                                .deviceDao()
+                                .delete(device);
+
+                        lista.remove(position);
+
+                        notifyItemRemoved(position);
+
+                        notifyItemRangeChanged(
+                                position,
+                                lista.size()
+                        );
+                    })
+                    .setNegativeButton("Cancelar", null)
+                    .show();
+        });
     }
 
     @Override
@@ -61,16 +91,24 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.ViewHolder
         return lista.size();
     }
 
-    public static class ViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder
+            extends RecyclerView.ViewHolder {
 
-        TextView nome;
-        TextView info;
+        TextView txtNome;
+        TextView txtInfo;
+        ImageButton btnDelete;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
 
-            nome = itemView.findViewById(R.id.txtNomeDevice);
-            info = itemView.findViewById(R.id.txtInfo);
+            txtNome =
+                    itemView.findViewById(R.id.txtNome);
+
+            txtInfo =
+                    itemView.findViewById(R.id.txtInfo);
+
+            btnDelete =
+                    itemView.findViewById(R.id.btnDelete);
         }
     }
 }
