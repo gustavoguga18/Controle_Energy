@@ -3,115 +3,81 @@ package com.gustavo.controle_energy.adapters;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.gustavo.controle_energy.R;
-import com.gustavo.controle_energy.database.AppDatabase;
 import com.gustavo.controle_energy.models.Device;
-import com.gustavo.controle_energy.utils.EnergyCalculator;
 
 import java.util.List;
 
 public class DeviceAdapter
-        extends RecyclerView.Adapter<DeviceAdapter.DeviceViewHolder> {
+        extends RecyclerView.Adapter<DeviceAdapter.ViewHolder> {
 
-    List<Device> deviceList;
+    private List<Device> lista;
 
-    AppDatabase database;
-
-    public DeviceAdapter(
-            List<Device> deviceList,
-            AppDatabase database) {
-
-        this.deviceList = deviceList;
-        this.database = database;
+    public DeviceAdapter(List<Device> lista) {
+        this.lista = lista;
     }
 
     @NonNull
     @Override
-    public DeviceViewHolder onCreateViewHolder(
+    public ViewHolder onCreateViewHolder(
             @NonNull ViewGroup parent,
-            int viewType) {
+            int viewType
+    ) {
 
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_device,
+                .inflate(android.R.layout.simple_list_item_2,
                         parent,
                         false);
 
-        return new DeviceViewHolder(view);
+        return new ViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(
-            @NonNull DeviceViewHolder holder,
-            int position) {
+            @NonNull ViewHolder holder,
+            int position
+    ) {
 
-        Device device = deviceList.get(position);
+        Device device = lista.get(position);
 
-        double consumo =
-                EnergyCalculator.calcularConsumo(
-                        device.potencia,
-                        device.horasUso,
-                        device.diasMes);
-
-        double valor = consumo * 0.92;
-
-        holder.txtNome.setText(device.nome);
-
-        holder.txtConsumo.setText(
-                "Consumo: " +
-                        String.format("%.2f", consumo) +
-                        " kWh\nValor: R$ " +
-                        String.format("%.2f", valor)
+        holder.nome.setText(
+                device.getNome()
         );
 
-        holder.btnExcluir.setOnClickListener(v -> {
-
-            database.deviceDao().delete(device);
-
-            deviceList.remove(position);
-
-            notifyItemRemoved(position);
-
-            notifyItemRangeChanged(
-                    position,
-                    deviceList.size());
-        });
+        holder.info.setText(
+                "Potência: "
+                        + device.getPotencia()
+                        + "W | Horas: "
+                        + device.getHoras()
+                        + " | Dias: "
+                        + device.getDias()
+        );
     }
 
     @Override
     public int getItemCount() {
-        return deviceList.size();
+        return lista.size();
     }
 
-    static class DeviceViewHolder
+    public static class ViewHolder
             extends RecyclerView.ViewHolder {
 
-        TextView txtNome;
-        TextView txtConsumo;
+        TextView nome;
+        TextView info;
 
-        Button btnExcluir;
-
-        public DeviceViewHolder(
-                @NonNull View itemView) {
-
+        public ViewHolder(@NonNull View itemView) {
             super(itemView);
 
-            txtNome =
-                    itemView.findViewById(
-                            R.id.txtNomeDevice);
+            nome =
+                    itemView.findViewById(android.R.id.text1);
 
-            txtConsumo =
-                    itemView.findViewById(
-                            R.id.txtConsumoDevice);
-
-            btnExcluir =
-                    itemView.findViewById(
-                            R.id.btnExcluir);
+            info =
+                    itemView.findViewById(android.R.id.text2);
         }
     }
 }

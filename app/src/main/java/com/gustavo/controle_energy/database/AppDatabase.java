@@ -9,7 +9,11 @@ import androidx.room.RoomDatabase;
 import com.gustavo.controle_energy.dao.DeviceDao;
 import com.gustavo.controle_energy.models.Device;
 
-@Database(entities = {Device.class}, version = 1)
+@Database(
+        entities = {Device.class},
+        version = 3,
+        exportSchema = false
+)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static AppDatabase INSTANCE;

@@ -5,81 +5,68 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.content.Intent;
-import android.view.Menu;
-import android.view.MenuItem;
 
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.Toolbar;
-
-import com.google.firebase.auth.FirebaseAuth;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.mikephil.charting.charts.BarChart;
+import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.charts.PieChart;
-
+import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
-
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.data.LineData;
+import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
-
-import com.github.mikephil.charting.utils.ColorTemplate;
-
-import com.google.firebase.firestore.FirebaseFirestore;
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 
 import com.gustavo.controle_energy.adapters.DeviceAdapter;
 import com.gustavo.controle_energy.database.AppDatabase;
 import com.gustavo.controle_energy.models.Device;
-import com.gustavo.controle_energy.utils.EnergyCalculator;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
-    FirebaseAuth firebaseAuth;
-    EditText edtNome;
-    EditText edtPotencia;
-    EditText edtHoras;
-    EditText edtDias;
-    EditText edtTarifa;
 
-    Button btnCalcular;
-    Button btnSalvar;
+    EditText edtNome, edtPotencia, edtHoras, edtDias, edtTarifa;
 
-    TextView txtResultado;
-    TextView txtTotal;
+    Button btnCalcular, btnSalvar;
 
-    RecyclerView recyclerDevices;
+    TextView txtResultado, txtTotal;
 
     BarChart barChart;
     PieChart pieChart;
+    LineChart lineChart;
 
-    DeviceAdapter adapter;
-
-    List<Device> deviceList;
+    RecyclerView recyclerHistorico;
 
     AppDatabase database;
 
-    FirebaseFirestore firestore;
+    List<Device> lista;
+
+    DeviceAdapter adapter;
+
+    double valorMensal = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_main);
+
         Toolbar toolbar = findViewById(R.id.toolbar);
+
         setSupportActionBar(toolbar);
 
-        firebaseAuth = FirebaseAuth.getInstance();
         database = AppDatabase.getDatabase(this);
-
-        firestore = FirebaseFirestore.getInstance();
 
         edtNome = findViewById(R.id.edtNome);
         edtPotencia = findViewById(R.id.edtPotencia);
@@ -93,277 +80,219 @@ public class MainActivity extends AppCompatActivity {
         txtResultado = findViewById(R.id.txtResultado);
         txtTotal = findViewById(R.id.txtTotal);
 
-        recyclerDevices = findViewById(R.id.recyclerDevices);
-
         barChart = findViewById(R.id.barChart);
         pieChart = findViewById(R.id.pieChart);
+        lineChart = findViewById(R.id.lineChart);
 
-        recyclerDevices.setLayoutManager(
-                new LinearLayoutManager(this));
+        recyclerHistorico =
+                findViewById(R.id.recyclerHistorico);
 
-        carregarAparelhos();
+        recyclerHistorico.setLayoutManager(
+                new LinearLayoutManager(this)
+        );
 
-        btnCalcular.setOnClickListener(v -> calcularConsumo());
+        carregarHistorico();
 
-        btnSalvar.setOnClickListener(v -> salvarAparelho());
-    }
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_main, menu);
-        return true;
-    }
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        btnCalcular.setOnClickListener(v -> {
 
-        if (item.getItemId() == R.id.menu_logout) {
+            String nome =
+                    edtNome.getText().toString();
 
-            firebaseAuth.signOut();
+            double potencia =
+                    Double.parseDouble(
+                            edtPotencia.getText().toString()
+                    );
 
-            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-            startActivity(intent);
-            finish();
+            double horas =
+                    Double.parseDouble(
+                            edtHoras.getText().toString()
+                    );
 
-            return true;
-        }
+            double dias =
+                    Double.parseDouble(
+                            edtDias.getText().toString()
+                    );
 
-        if (item.getItemId() == R.id.menu_account) {
+            double tarifa =
+                    Double.parseDouble(
+                            edtTarifa.getText().toString()
+                    );
 
-            Toast.makeText(this, "Conta Google conectada", Toast.LENGTH_SHORT).show();
+            double consumo =
+                    (potencia * horas * dias) / 1000;
 
-            return true;
-        }
+            valorMensal = consumo * tarifa;
 
-        return super.onOptionsItemSelected(item);
-    }
-    private void calcularConsumo() {
+            txtResultado.setText(
+                    nome + " consome "
+                            + String.format("%.2f", consumo)
+                            + " kWh/mês"
+            );
 
-        if (edtNome.getText().toString().isEmpty() ||
-                edtPotencia.getText().toString().isEmpty() ||
-                edtHoras.getText().toString().isEmpty() ||
-                edtDias.getText().toString().isEmpty() ||
-                edtTarifa.getText().toString().isEmpty()) {
+            txtTotal.setText(
+                    "Valor mensal: R$ "
+                            + String.format("%.2f",
+                            valorMensal)
+            );
+
+            criarGraficos(nome, valorMensal);
+        });
+
+        btnSalvar.setOnClickListener(v -> {
+
+            String nome =
+                    edtNome.getText().toString();
+
+            double potencia =
+                    Double.parseDouble(
+                            edtPotencia.getText().toString()
+                    );
+
+            double horas =
+                    Double.parseDouble(
+                            edtHoras.getText().toString()
+                    );
+
+            double dias =
+                    Double.parseDouble(
+                            edtDias.getText().toString()
+                    );
+
+            double tarifa =
+                    Double.parseDouble(
+                            edtTarifa.getText().toString()
+                    );
+
+            Device device = new Device();
+
+            device.setNome(nome);
+            device.setPotencia(potencia);
+            device.setHoras(horas);
+            device.setDias(dias);
+            device.setTarifa(tarifa);
+            device.setValorMensal(valorMensal);
+
+            database.deviceDao().insert(device);
 
             Toast.makeText(
                     this,
-                    "Preencha todos os campos",
+                    "Aparelho salvo!",
                     Toast.LENGTH_SHORT
             ).show();
 
-            return;
-        }
-
-        String nome = edtNome.getText().toString();
-
-        double potencia = Double.parseDouble(
-                edtPotencia.getText().toString());
-
-        double horas = Double.parseDouble(
-                edtHoras.getText().toString());
-
-        int dias = Integer.parseInt(
-                edtDias.getText().toString());
-
-        double tarifa = Double.parseDouble(
-                edtTarifa.getText().toString());
-
-        double consumo =
-                EnergyCalculator.calcularConsumo(
-                        potencia,
-                        horas,
-                        dias);
-
-        double valor =
-                EnergyCalculator.calcularValor(
-                        consumo,
-                        tarifa);
-
-        txtResultado.setText(
-                "Aparelho: " + nome +
-                        "\nConsumo: " +
-                        String.format("%.2f", consumo) +
-                        " kWh" +
-                        "\nValor estimado: R$ " +
-                        String.format("%.2f", valor)
-        );
+            carregarHistorico();
+        });
     }
 
-    private void salvarAparelho() {
-
-        if (edtNome.getText().toString().isEmpty() ||
-                edtPotencia.getText().toString().isEmpty() ||
-                edtHoras.getText().toString().isEmpty() ||
-                edtDias.getText().toString().isEmpty()) {
-
-            Toast.makeText(
-                    this,
-                    "Preencha todos os campos",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            return;
-        }
-
-        Device device = new Device();
-
-        device.nome = edtNome.getText().toString();
-
-        device.potencia = Double.parseDouble(
-                edtPotencia.getText().toString());
-
-        device.horasUso = Double.parseDouble(
-                edtHoras.getText().toString());
-
-        device.diasMes = Integer.parseInt(
-                edtDias.getText().toString());
-
-        // Salvar Room
-        database.deviceDao().insert(device);
-
-        // Salvar Firebase
-        Map<String, Object> aparelho =
-                new HashMap<>();
-
-        aparelho.put("nome", device.nome);
-        aparelho.put("potencia", device.potencia);
-        aparelho.put("horasUso", device.horasUso);
-        aparelho.put("diasMes", device.diasMes);
-
-        firestore.collection("aparelhos")
-                .add(aparelho);
-
-        Toast.makeText(
-                this,
-                "Aparelho salvo com sucesso!",
-                Toast.LENGTH_SHORT
-        ).show();
-
-        carregarAparelhos();
-
-        limparCampos();
-    }
-
-    private void limparCampos() {
-
-        edtNome.setText("");
-        edtPotencia.setText("");
-        edtHoras.setText("");
-        edtDias.setText("");
-        edtTarifa.setText("");
-    }
-
-    private void carregarAparelhos() {
-
-        deviceList = database
-                .deviceDao()
-                .getAll();
-
-        adapter = new DeviceAdapter(
-                deviceList,
-                database);
-
-        recyclerDevices.setAdapter(adapter);
-
-        double totalConsumo = 0;
-
-        for (Device device : deviceList) {
-
-            totalConsumo +=
-                    EnergyCalculator.calcularConsumo(
-                            device.potencia,
-                            device.horasUso,
-                            device.diasMes);
-        }
-
-        double tarifaMedia = 0.92;
-
-        double valorTotal =
-                totalConsumo * tarifaMedia;
-
-        double previsao =
-                valorTotal + (valorTotal * 0.08);
-
-        txtTotal.setText(
-                "Consumo Total: " +
-                        String.format("%.2f", totalConsumo) +
-                        " kWh" +
-
-                        "\nValor Atual: R$ " +
-                        String.format("%.2f", valorTotal) +
-
-                        "\nPrevisão Próximo Mês: R$ " +
-                        String.format("%.2f", previsao)
-        );
-
-        carregarGraficos();
-    }
-
-    private void carregarGraficos() {
+    private void criarGraficos(
+            String nome,
+            double valor
+    ) {
 
         ArrayList<BarEntry> barEntries =
                 new ArrayList<>();
 
-        ArrayList<PieEntry> pieEntries =
-                new ArrayList<>();
-
-        int index = 0;
-
-        for (Device device : deviceList) {
-
-            double consumo =
-                    EnergyCalculator.calcularConsumo(
-                            device.potencia,
-                            device.horasUso,
-                            device.diasMes);
-
-            barEntries.add(
-                    new BarEntry(
-                            index,
-                            (float) consumo));
-
-            pieEntries.add(
-                    new PieEntry(
-                            (float) consumo,
-                            device.nome));
-
-            index++;
-        }
-
-        // BAR CHART
+        barEntries.add(
+                new BarEntry(1,
+                        (float) valor)
+        );
 
         BarDataSet barDataSet =
                 new BarDataSet(
                         barEntries,
-                        "Consumo Mensal");
-
-        barDataSet.setColors(
-                ColorTemplate.MATERIAL_COLORS);
+                        "Consumo"
+                );
 
         BarData barData =
                 new BarData(barDataSet);
 
         barChart.setData(barData);
 
-        barChart.animateY(1500);
-
         barChart.invalidate();
 
-        // PIE CHART
+        ArrayList<PieEntry> pieEntries =
+                new ArrayList<>();
+
+        pieEntries.add(
+                new PieEntry(
+                        (float) valor,
+                        nome
+                )
+        );
 
         PieDataSet pieDataSet =
                 new PieDataSet(
                         pieEntries,
-                        "Consumo");
-
-        pieDataSet.setColors(
-                ColorTemplate.COLORFUL_COLORS);
+                        "Equipamentos"
+                );
 
         PieData pieData =
                 new PieData(pieDataSet);
 
         pieChart.setData(pieData);
 
-        pieChart.animateY(1500);
-
         pieChart.invalidate();
+    }
+
+    private void carregarHistorico() {
+
+        lista = database.deviceDao().listar();
+
+        adapter = new DeviceAdapter(lista);
+
+        recyclerHistorico.setAdapter(adapter);
+
+        ArrayList<Entry> entries =
+                new ArrayList<>();
+
+        ArrayList<String> labels =
+                new ArrayList<>();
+
+        for (int i = 0; i < lista.size(); i++) {
+
+            Device d = lista.get(i);
+
+            entries.add(
+                    new Entry(
+                            i,
+                            (float) d.getValorMensal()
+                    )
+            );
+
+            labels.add(d.getNome());
+        }
+
+        LineDataSet dataSet =
+                new LineDataSet(
+                        entries,
+                        "Histórico Mensal"
+                );
+
+        dataSet.setLineWidth(3f);
+
+        dataSet.setCircleRadius(5f);
+
+        LineData lineData =
+                new LineData(dataSet);
+
+        lineChart.setData(lineData);
+
+        lineChart.getDescription()
+                .setEnabled(false);
+
+        XAxis xAxis =
+                lineChart.getXAxis();
+
+        xAxis.setPosition(
+                XAxis.XAxisPosition.BOTTOM
+        );
+
+        xAxis.setGranularity(1f);
+
+        xAxis.setValueFormatter(
+                new IndexAxisValueFormatter(labels)
+        );
+
+        lineChart.invalidate();
     }
 }
