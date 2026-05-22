@@ -18,14 +18,28 @@ import com.gustavo.controle_energy.models.Device;
 import java.util.List;
 import java.util.Locale;
 
-public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.ViewHolder> {
+public class DeviceAdapter
+        extends RecyclerView.Adapter<DeviceAdapter.ViewHolder> {
 
     private List<Device> lista;
     private Context context;
+    private OnDeviceDeletedListener listener;
 
-    public DeviceAdapter(List<Device> lista, Context context) {
+    // INTERFACE
+    public interface OnDeviceDeletedListener {
+        void onDeviceDeleted();
+    }
+
+    // CONSTRUTOR
+    public DeviceAdapter(
+            List<Device> lista,
+            Context context,
+            OnDeviceDeletedListener listener
+    ) {
+
         this.lista = lista;
         this.context = context;
+        this.listener = listener;
     }
 
     @NonNull
@@ -35,8 +49,13 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.ViewHolder
             int viewType
     ) {
 
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_device, parent, false);
+        View view = LayoutInflater
+                .from(parent.getContext())
+                .inflate(
+                        R.layout.item_device,
+                        parent,
+                        false
+                );
 
         return new ViewHolder(view);
     }
@@ -49,7 +68,9 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.ViewHolder
 
         Device device = lista.get(position);
 
-        holder.txtNome.setText(device.nome);
+        holder.txtNome.setText(
+                device.nome
+        );
 
         holder.txtInfo.setText(
                 String.format(
@@ -63,25 +84,41 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.ViewHolder
         holder.btnDelete.setOnClickListener(v -> {
 
             new AlertDialog.Builder(context)
+
                     .setTitle("Excluir")
-                    .setMessage("Deseja remover este aparelho?")
-                    .setPositiveButton("Sim", (dialog, which) -> {
 
-                        AppDatabase
-                                .getDatabase(context)
-                                .deviceDao()
-                                .delete(device);
+                    .setMessage(
+                            "Deseja remover este aparelho?"
+                    )
 
-                        lista.remove(position);
+                    .setPositiveButton(
+                            "Sim",
+                            (dialog, which) -> {
 
-                        notifyItemRemoved(position);
+                                AppDatabase
+                                        .getDatabase(context)
+                                        .deviceDao()
+                                        .delete(device);
 
-                        notifyItemRangeChanged(
-                                position,
-                                lista.size()
-                        );
-                    })
-                    .setNegativeButton("Cancelar", null)
+                                lista.remove(position);
+
+                                notifyItemRemoved(position);
+
+                                notifyItemRangeChanged(
+                                        position,
+                                        lista.size()
+                                );
+
+                                // ATUALIZAR TOTAL
+                                listener.onDeviceDeleted();
+                            }
+                    )
+
+                    .setNegativeButton(
+                            "Cancelar",
+                            null
+                    )
+
                     .show();
         });
     }
@@ -91,6 +128,7 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.ViewHolder
         return lista.size();
     }
 
+    // VIEW HOLDER
     public static class ViewHolder
             extends RecyclerView.ViewHolder {
 
@@ -102,13 +140,19 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.ViewHolder
             super(itemView);
 
             txtNome =
-                    itemView.findViewById(R.id.txtNome);
+                    itemView.findViewById(
+                            R.id.txtNome
+                    );
 
             txtInfo =
-                    itemView.findViewById(R.id.txtInfo);
+                    itemView.findViewById(
+                            R.id.txtInfo
+                    );
 
             btnDelete =
-                    itemView.findViewById(R.id.btnDelete);
+                    itemView.findViewById(
+                            R.id.btnDelete
+                    );
         }
     }
 }

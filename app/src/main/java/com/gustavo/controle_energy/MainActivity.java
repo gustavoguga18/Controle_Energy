@@ -2,19 +2,18 @@ package com.gustavo.controle_energy;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.data.BarData;
@@ -24,6 +23,7 @@ import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import com.gustavo.controle_energy.adapters.DeviceAdapter;
 import com.gustavo.controle_energy.database.AppDatabase;
@@ -32,6 +32,8 @@ import com.gustavo.controle_energy.models.Device;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
+import de.hdodenhof.circleimageview.CircleImageView;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -52,6 +54,8 @@ public class MainActivity extends AppCompatActivity {
 
     private RecyclerView recyclerHistory;
 
+    private CircleImageView imgPerfil;
+
     private AppDatabase db;
 
     private List<Device> listaDevices;
@@ -70,6 +74,69 @@ public class MainActivity extends AppCompatActivity {
         // TOOLBAR
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+
+        // FOTO PERFIL
+        imgPerfil = findViewById(R.id.imgPerfil);
+
+        FirebaseUser user = mAuth.getCurrentUser();
+
+        if (user != null && user.getPhotoUrl() != null) {
+
+            Glide.with(this)
+                    .load(user.getPhotoUrl())
+                    .into(imgPerfil);
+        }
+
+        // MENU PERFIL
+        imgPerfil.setOnClickListener(v -> {
+
+            PopupMenu popupMenu =
+                    new PopupMenu(
+                            MainActivity.this,
+                            imgPerfil
+                    );
+
+            popupMenu.getMenu().add("Perfil");
+            popupMenu.getMenu().add("Sair");
+
+            popupMenu.setOnMenuItemClickListener(item -> {
+
+                // PERFIL
+                if (item.getTitle().equals("Perfil")) {
+
+                    Toast.makeText(
+                            this,
+                            "Conta conectada",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+
+                // SAIR
+                if (item.getTitle().equals("Sair")) {
+
+                    mAuth.signOut();
+
+                    Toast.makeText(
+                            this,
+                            "Conta desconectada",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    startActivity(
+                            new Intent(
+                                    MainActivity.this,
+                                    LoginActivity.class
+                            )
+                    );
+
+                    finish();
+                }
+
+                return true;
+            });
+
+            popupMenu.show();
+        });
 
         // DATABASE
         db = AppDatabase.getDatabase(this);
@@ -93,7 +160,6 @@ public class MainActivity extends AppCompatActivity {
         barChart = findViewById(R.id.barChart);
         pieChart = findViewById(R.id.pieChart);
 
-        // CONFIG GRÁFICOS
         configurarGraficos();
 
         // RECYCLER
@@ -107,12 +173,17 @@ public class MainActivity extends AppCompatActivity {
 
         adapter = new DeviceAdapter(
                 listaDevices,
-                this
+                this,
+                () -> {
+
+                    atualizarTotal();
+
+                    atualizarGraficos();
+                }
         );
 
         recyclerHistory.setAdapter(adapter);
 
-        // CARREGAR DADOS
         carregarHistorico();
 
         // CALCULAR
@@ -126,70 +197,12 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    // MENU
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-
-        getMenuInflater().inflate(
-                R.menu.main_menu,
-                menu
-        );
-
-        return true;
-    }
-
-    // MENU CLIQUE
-    @Override
-    public boolean onOptionsItemSelected(
-            @NonNull MenuItem item
-    ) {
-
-        // PERFIL
-        if (item.getItemId() == R.id.menu_perfil) {
-
-            Toast.makeText(
-                    this,
-                    "Conta conectada",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            return true;
-        }
-
-        // SAIR
-        if (item.getItemId() == R.id.menu_sair) {
-
-            mAuth.signOut();
-
-            Toast.makeText(
-                    this,
-                    "Conta desconectada",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            startActivity(
-                    new Intent(
-                            MainActivity.this,
-                            LoginActivity.class
-                    )
-            );
-
-            finish();
-
-            return true;
-        }
-
-        return super.onOptionsItemSelected(item);
-    }
-
     // CONFIG GRÁFICOS
     private void configurarGraficos() {
 
-        // BAR CHART
         barChart.getDescription().setEnabled(false);
         barChart.animateY(1500);
 
-        // PIE CHART
         pieChart.getDescription().setEnabled(false);
         pieChart.setUsePercentValues(true);
         pieChart.animateY(1500);
@@ -284,7 +297,6 @@ public class MainActivity extends AppCompatActivity {
             device.tarifa = tarifa;
             device.valorMensal = valor;
 
-            // SALVAR NO ROOM
             db.deviceDao().insert(device);
 
             Toast.makeText(
@@ -307,7 +319,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // CARREGAR HISTÓRICO
+    // HISTÓRICO
     private void carregarHistorico() {
 
         listaDevices.clear();
@@ -318,9 +330,9 @@ public class MainActivity extends AppCompatActivity {
 
         adapter.notifyDataSetChanged();
 
-        atualizarGraficos();
-
         atualizarTotal();
+
+        atualizarGraficos();
     }
 
     // TOTAL
@@ -355,7 +367,6 @@ public class MainActivity extends AppCompatActivity {
 
             Device d = listaDevices.get(i);
 
-            // BARRAS
             barEntries.add(
                     new BarEntry(
                             i,
@@ -363,7 +374,6 @@ public class MainActivity extends AppCompatActivity {
                     )
             );
 
-            // PIZZA
             pieEntries.add(
                     new PieEntry(
                             (float) d.valorMensal,
@@ -372,20 +382,21 @@ public class MainActivity extends AppCompatActivity {
             );
         }
 
-        // BAR DATASET
+        // BARRAS
         BarDataSet barDataSet =
                 new BarDataSet(
                         barEntries,
-                        "Consumo Mensal"
+                        "Consumo"
                 );
 
         BarData barData =
                 new BarData(barDataSet);
 
         barChart.setData(barData);
+
         barChart.invalidate();
 
-        // PIE DATASET
+        // PIZZA
         PieDataSet pieDataSet =
                 new PieDataSet(
                         pieEntries,
@@ -396,10 +407,11 @@ public class MainActivity extends AppCompatActivity {
                 new PieData(pieDataSet);
 
         pieChart.setData(pieData);
+
         pieChart.invalidate();
     }
 
-    // LIMPAR CAMPOS
+    // LIMPAR
     private void limparCampos() {
 
         edtNome.setText("");
